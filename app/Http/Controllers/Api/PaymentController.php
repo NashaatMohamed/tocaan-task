@@ -31,7 +31,7 @@ class PaymentController extends Controller
     /**
      * Display a listing of payments for a specific order.
      */
-    public function index(int $orderId, Request $request): AnonymousResourceCollection
+    public function index(int $orderId, Request $request): JsonResponse
     {
         $order = $this->orderRepository->findById($orderId);
         if (! $order) {
@@ -44,7 +44,10 @@ class PaymentController extends Controller
         $perPage = (int) $request->query('per_page', '15');
         $payments = $this->paymentRepository->paginateForOrder($orderId, (int) auth()->id(), $perPage);
 
-        return PaymentResource::collection($payments);
+        return $this->successResponse(
+            data:    PaymentResource::collection($payments),
+            message: 'Payments retrieved successfully'
+        );
     }
 
     /**
@@ -64,15 +67,17 @@ class PaymentController extends Controller
 
         $payment = $this->paymentService->processPayment($dto);
 
-        return (new PaymentResource($payment))
-            ->response()
-            ->setStatusCode(201);
+        return $this->successResponse(
+            data:       new PaymentResource($payment),
+            message:    'Payment processed successfully',
+            statusCode: 201
+        );
     }
 
     /**
      * Display payment details.
      */
-    public function show(int $orderId, int $id): PaymentResource
+    public function show(int $orderId, int $id): JsonResponse
     {
         $payment = $this->paymentRepository->findById($id);
 
@@ -83,6 +88,9 @@ class PaymentController extends Controller
 
         Gate::authorize('view', $payment);
 
-        return new PaymentResource($payment);
+        return $this->successResponse(
+            data:    new PaymentResource($payment),
+            message: 'Payment details retrieved successfully'
+        );
     }
 }

@@ -197,7 +197,11 @@ class OrderTest extends TestCase
 
         $response = $this->authenticatedRequest('DELETE', "/api/v1/orders/{$order->id}");
 
-        $response->assertStatus(204);
+        $response->assertStatus(200)
+            ->assertJson([
+                'message'     => 'Order deleted successfully',
+                'status_code' => 200,
+            ]);
         $this->assertSoftDeleted('orders', ['id' => $order->id]);
     }
 

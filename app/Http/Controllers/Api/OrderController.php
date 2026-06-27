@@ -30,7 +30,7 @@ class OrderController extends Controller
     /**
      * Display a paginated listing of own orders.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $userId = (int) auth()->id();
         $perPage = (int) $request->query('per_page', '15');
@@ -48,7 +48,10 @@ class OrderController extends Controller
 
         $orders = $this->orderRepository->paginateForUser($userId, $perPage, $statusFilter);
 
-        return OrderResource::collection($orders);
+        return $this->successResponse(
+            data:    OrderResource::collection($orders),
+            message: 'Orders retrieved successfully'
+        );
     }
 
     /**
@@ -60,15 +63,17 @@ class OrderController extends Controller
 
         $order = $this->orderService->createOrder((int) auth()->id(), $dto);
 
-        return (new OrderResource($order))
-            ->response()
-            ->setStatusCode(201);
+        return $this->successResponse(
+            data:       new OrderResource($order),
+            message:    'Order created successfully',
+            statusCode: 201
+        );
     }
 
     /**
      * Display the specified order.
      */
-    public function show(int $id): OrderResource
+    public function show(int $id): JsonResponse
     {
         $order = $this->orderRepository->findById($id);
 
@@ -78,13 +83,16 @@ class OrderController extends Controller
 
         Gate::authorize('view', $order);
 
-        return new OrderResource($order);
+        return $this->successResponse(
+            data:    new OrderResource($order),
+            message: 'Order retrieved successfully'
+        );
     }
 
     /**
      * Update the specified order in pending state.
      */
-    public function update(int $id, UpdateOrderRequest $request): OrderResource
+    public function update(int $id, UpdateOrderRequest $request): JsonResponse
     {
         $order = $this->orderRepository->findById($id);
 
@@ -98,7 +106,10 @@ class OrderController extends Controller
 
         $updatedOrder = $this->orderService->updateOrder($id, (int) auth()->id(), $dto);
 
-        return new OrderResource($updatedOrder);
+        return $this->successResponse(
+            data:    new OrderResource($updatedOrder),
+            message: 'Order updated successfully'
+        );
     }
 
     /**
@@ -116,13 +127,13 @@ class OrderController extends Controller
 
         $this->orderService->deleteOrder($id, (int) auth()->id());
 
-        return response()->json(null, 204);
+        return $this->successResponse(null, 'Order deleted successfully', 200);
     }
 
     /**
      * Confirm a pending order.
      */
-    public function confirm(int $id): OrderResource
+    public function confirm(int $id): JsonResponse
     {
         $order = $this->orderRepository->findById($id);
 
@@ -134,6 +145,9 @@ class OrderController extends Controller
 
         $confirmedOrder = $this->orderService->confirmOrder($id, (int) auth()->id());
 
-        return new OrderResource($confirmedOrder);
+        return $this->successResponse(
+            data:    new OrderResource($confirmedOrder),
+            message: 'Order confirmed successfully'
+        );
     }
 }

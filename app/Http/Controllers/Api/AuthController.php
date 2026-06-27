@@ -37,10 +37,11 @@ class AuthController extends Controller
         $credentials = $request->only(['email', 'password']);
 
         if (! $token = auth()->attempt($credentials)) {
-            return response()->json([
-                'message' => 'Unauthorized: Invalid credentials',
-                'code'    => 'INVALID_CREDENTIALS',
-            ], 401);
+            return $this->errorResponse(
+                message:   'Unauthorized: Invalid credentials',
+                statusCode: 401,
+                errorCode:  'INVALID_CREDENTIALS'
+            );
         }
 
         $user = auth()->user();
@@ -55,9 +56,7 @@ class AuthController extends Controller
     {
         auth()->logout();
 
-        return response()->json([
-            'message' => 'Successfully logged out',
-        ]);
+        return $this->successResponse(null, 'Successfully logged out');
     }
 
     /**
@@ -77,14 +76,12 @@ class AuthController extends Controller
     {
         $user = auth()->user();
 
-        return response()->json([
-            'data' => [
-                'id'         => $user->id,
-                'name'       => $user->name,
-                'email'      => $user->email,
-                'created_at' => $user->created_at?->toIso8601String(),
-            ],
-        ]);
+        return $this->successResponse([
+            'id'         => $user->id,
+            'name'       => $user->name,
+            'email'      => $user->email,
+            'created_at' => $user->created_at?->toIso8601String(),
+        ], 'Profile retrieved successfully');
     }
 
     /**
@@ -107,8 +104,6 @@ class AuthController extends Controller
             ];
         }
 
-        return response()->json([
-            'data' => $data,
-        ], $statusCode);
+        return $this->successResponse($data, 'Token generated successfully', $statusCode);
     }
 }
